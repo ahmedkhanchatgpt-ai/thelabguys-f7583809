@@ -69,11 +69,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
-      {/* Themed animated background for entire page */}
+      {/* Themed animated background isolated to its own paint layer (lighter blur radius on mobile GPUs) */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 ambient-bg-layer">
-        <div className="absolute top-[10%] left-[10%] w-[600px] h-[600px] bg-gradient-to-br from-purple-600 via-fuchsia-500 to-pink-500 rounded-full blur-[160px] opacity-25 animate-pulse-slow" />
-        <div className="absolute bottom-[5%] right-[5%] w-[650px] h-[650px] bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 rounded-full blur-[180px] opacity-20 animate-pulse-slow" style={{ animationDelay: '2s' }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-br from-pink-500 to-orange-500 rounded-full blur-[200px] opacity-[0.12] animate-pulse-slow" style={{ animationDelay: '4s' }} />
+        <div className="absolute top-[10%] left-[10%] w-[360px] h-[360px] sm:w-[600px] sm:h-[600px] bg-gradient-to-br from-purple-600 via-fuchsia-500 to-pink-500 rounded-full blur-3xl sm:blur-[160px] opacity-25 animate-pulse-slow" />
+        <div className="absolute bottom-[5%] right-[5%] w-[380px] h-[380px] sm:w-[650px] sm:h-[650px] bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 rounded-full blur-3xl sm:blur-[180px] opacity-20 animate-pulse-slow" style={{ animationDelay: '2s' }} />
+        <div className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-br from-pink-500 to-orange-500 rounded-full blur-[200px] opacity-[0.12] animate-pulse-slow" style={{ animationDelay: '4s' }} />
 
         <div className="absolute inset-0 opacity-[0.05]" style={{
           backgroundImage: `linear-gradient(rgba(168,85,247,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.6) 1px, transparent 1px)`,
@@ -102,9 +102,9 @@ const Index = () => {
           );
         })}
 
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[700px] sm:h-[700px] lg:w-[900px] lg:h-[900px] border border-purple-500/[0.06] rounded-full" style={{ animation: 'spin 60s linear infinite' }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[290px] h-[290px] sm:w-[540px] sm:h-[540px] lg:w-[700px] lg:h-[700px] border border-pink-500/[0.07] rounded-full" style={{ animation: 'spin 45s linear infinite reverse' }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[210px] h-[210px] sm:w-[380px] sm:h-[380px] lg:w-[500px] lg:h-[500px] border border-cyan-500/[0.06] rounded-full" style={{ animation: 'spin 35s linear infinite' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[700px] sm:h-[700px] lg:w-[900px] lg:h-[900px] border border-purple-500/[0.06] rounded-full gpu-spin" style={{ animation: 'spin 60s linear infinite' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[290px] h-[290px] sm:w-[540px] sm:h-[540px] lg:w-[700px] lg:h-[700px] border border-pink-500/[0.07] rounded-full gpu-spin" style={{ animation: 'spin 45s linear infinite reverse' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[210px] h-[210px] sm:w-[380px] sm:h-[380px] lg:w-[500px] lg:h-[500px] border border-cyan-500/[0.06] rounded-full gpu-spin" style={{ animation: 'spin 35s linear infinite' }} />
       </div>
 
       <Header />
@@ -202,7 +202,7 @@ const Index = () => {
       </section>
 
       {/* Team Section */}
-      <section id="team" className="py-14 md:py-24 relative scroll-mt-16">
+      <section id="team" className="py-14 md:py-24 relative scroll-mt-16 cv-auto">
         <div className="container mx-auto">
           <ScrollReveal className="text-center mb-8 md:mb-16">
             <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold mb-3 md:mb-4">
@@ -238,7 +238,7 @@ const Index = () => {
       <FAQSection />
 
       {/* CTA Section */}
-      <section className="py-12 md:py-24 relative">
+      <section className="py-12 md:py-24 relative cv-auto">
         <div className="container mx-auto">
           <ScrollReveal direction="scale" duration={800}>
             <div className="relative rounded-2xl md:rounded-3xl glass overflow-hidden">

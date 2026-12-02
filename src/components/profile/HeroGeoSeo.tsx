@@ -3,6 +3,7 @@ import { ArrowLeft, Linkedin, Mail, Globe, Search, TrendingUp, Sparkles } from "
 import { Button } from "@/components/ui/button";
 import MagneticButton from "@/components/MagneticButton";
 import type { TeamMember } from "@/data/teamMembers";
+import { openProtectedEmail } from "@/lib/security";
 
 interface HeroGeoSeoProps {
   member: TeamMember;
@@ -100,15 +101,14 @@ const HeroGeoSeo = ({ member }: HeroGeoSeoProps) => {
                 </Button>
               </MagneticButton>
               <Button
-                asChild
+                type="button"
+                onClick={() => openProtectedEmail(member.email, "SEO & GEO Audit Inquiry")}
                 variant="outline"
                 size="lg"
                 className="w-full sm:w-auto gap-2 glass border-cyan-500/30 hover:border-cyan-500/50 hover:bg-cyan-500/10 px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base"
               >
-                <a href={`mailto:${member.email}?subject=SEO & GEO Inquiry`}>
-                  <Mail className="w-5 h-5" />
-                  Request Audit
-                </a>
+                <Mail className="w-5 h-5" />
+                Request Audit
               </Button>
             </div>
 

@@ -1,10 +1,11 @@
 import { useParams, Link, Navigate, useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, Mail, Lock } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getTeamMember } from "@/data/teamMembers";
 import { useGeoLocation } from "@/hooks/useGeoLocation";
+import { openProtectedEmail } from "@/lib/security";
 import { Button } from "@/components/ui/button";
 import MagneticButton from "@/components/MagneticButton";
 import ProcessTimeline from "@/components/ProcessTimeline";
@@ -98,7 +99,8 @@ const TeamMemberProfile = () => {
       {member.layoutVariant === "creative" && (
         <CreativeShowcase gradient={member.gradient} iconBg={member.iconBg} />
       )}
-      <section className="py-14 md:py-28 relative">
+      {/* Services Section (deferred paint outside initial viewport via .cv-auto) */}
+      <section className="py-14 md:py-28 relative cv-auto">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-3xl mb-10 md:mb-16">
             <div className={`inline-flex items-center gap-2 mb-3 sm:mb-4`}>
@@ -130,11 +132,11 @@ const TeamMemberProfile = () => {
       </section>
 
       {/* Skills Section */}
-      <section className="py-14 md:py-28 relative overflow-hidden">
-        {/* Themed background — animated gradient blobs */}
-        <div className={`absolute top-0 left-0 w-[600px] h-[600px] bg-gradient-to-br ${member.gradient} rounded-full blur-[160px] opacity-25 animate-pulse-slow`} />
-        <div className={`absolute bottom-0 right-0 w-[700px] h-[700px] bg-gradient-to-tr ${member.gradient} rounded-full blur-[180px] opacity-20 animate-pulse-slow`} style={{ animationDelay: '2s' }} />
-        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-br ${member.gradient} rounded-full blur-[200px] opacity-[0.12] animate-pulse-slow`} style={{ animationDelay: '4s' }} />
+      <section className="py-14 md:py-28 relative overflow-hidden cv-auto">
+        {/* Themed background — mobile-safe blur radius + GPU-isolated ambient blobs */}
+        <div className={`absolute top-0 left-0 w-[360px] sm:w-[600px] h-[360px] sm:h-[600px] bg-gradient-to-br ${member.gradient} rounded-full blur-3xl sm:blur-[160px] opacity-25 animate-pulse-slow`} />
+        <div className={`absolute bottom-0 right-0 w-[380px] sm:w-[700px] h-[380px] sm:h-[700px] bg-gradient-to-tr ${member.gradient} rounded-full blur-3xl sm:blur-[180px] opacity-20 animate-pulse-slow`} style={{ animationDelay: '2s' }} />
+        <div className={`hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-br ${member.gradient} rounded-full blur-[200px] opacity-[0.12] animate-pulse-slow`} style={{ animationDelay: '4s' }} />
 
         {/* Animated grid overlay */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.04]" style={{
@@ -162,9 +164,9 @@ const TeamMemberProfile = () => {
           ))}
         </div>
 
-        {/* Decorative rotating ring */}
-        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-current opacity-[0.04] rounded-full pointer-events-none`} style={{ animation: 'spin 50s linear infinite' }} />
-        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-current opacity-[0.05] rounded-full pointer-events-none`} style={{ animation: 'spin 35s linear infinite reverse' }} />
+        {/* Decorative rotating rings pinned to GPU layer */}
+        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-current opacity-[0.04] rounded-full pointer-events-none gpu-spin`} style={{ animation: 'spin 50s linear infinite' }} />
+        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-current opacity-[0.05] rounded-full pointer-events-none gpu-spin`} style={{ animation: 'spin 35s linear infinite reverse' }} />
         
         <div className="container mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-col lg:flex-row gap-10 md:gap-16 lg:gap-20 items-start">
@@ -216,8 +218,8 @@ const TeamMemberProfile = () => {
         </div>
       </section>
 
-      {/* Process Section */}
-      <section className="py-14 md:py-28 relative">
+      {/* Process Section (deferred paint via .cv-auto) */}
+      <section className="py-14 md:py-28 relative cv-auto">
         <div className="container mx-auto max-w-5xl px-4 sm:px-6">
           <div className="text-center mb-10 md:mb-16">
             <div className={`inline-flex items-center gap-2 mb-3 sm:mb-4 justify-center`}>
@@ -242,7 +244,7 @@ const TeamMemberProfile = () => {
       </section>
 
       {/* Contact CTA Section */}
-      <section className="py-14 md:py-28 relative">
+      <section className="py-14 md:py-28 relative cv-auto">
         <div className="container mx-auto max-w-5xl px-4 sm:px-6">
           <div className={`relative ${member.layoutVariant === 'tech' ? 'rounded-2xl' : member.layoutVariant === 'creative' ? 'rounded-3xl sm:rounded-[3rem]' : 'rounded-2xl sm:rounded-[2rem]'} overflow-hidden`}>
             {/* Background with gradient */}
@@ -275,11 +277,18 @@ const TeamMemberProfile = () => {
                 </MagneticButton>
               </div>
 
-              {/* Quick contact info */}
+              {/* Protected direct email trigger (hides raw personal email text from static HTML scrapers) */}
               <div className="mt-8 sm:mt-10 flex flex-wrap justify-center gap-8 text-sm text-muted-foreground">
-                <a href={`mailto:${member.email}`} className="hover:text-foreground transition-colors break-all">
-                  {member.email}
-                </a>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openProtectedEmail(member.email, `Direct Inquiry for ${member.name}`)
+                  }
+                  className="inline-flex items-center gap-2 hover:text-foreground transition-colors"
+                >
+                  <Lock className="w-3.5 h-3.5 text-purple-400" />
+                  <span>Direct Email Inquiry</span>
+                </button>
               </div>
             </div>
           </div>

@@ -125,6 +125,19 @@
     backface-visibility: hidden;
   }
 
+  /* Skips layout/paint work for offscreen sections until scrolled into viewport */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 650px;
+  }
+
+  /* Pinned GPU compositor layer for continuous rotational rings */
+  .gpu-spin {
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
   .stagger-1 { animation-delay: 0.1s; }
   .stagger-2 { animation-delay: 0.2s; }
   .stagger-3 { animation-delay: 0.3s; }

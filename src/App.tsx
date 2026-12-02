@@ -1,3 +1,14 @@
+/**
+ * Root Application Entry & Route Architecture
+ *
+ * Where it runs: Top-level React tree mounted inside `src/main.tsx`.
+ * How it works:
+ *  1. Lazy-loads every route component (`Index`, `TeamMemberProfile`, `About`, `Contact`, `NotFound`)
+ *     via `React.lazy` + `Suspense` so initial page loads stay small and fast.
+ *  2. Preloads the target route chunk immediately while `InitialLoader` plays its entrance reveal.
+ *  3. Wraps routes in `<AnimatePresence mode="wait">` + `<PageTransition>` for smooth compositor-only transitions.
+ *  4. Protects UI context menus cleanly and retains the hidden developer signature keystroke easter egg.
+ */
 import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner, toast } from "sonner";

@@ -1,4 +1,4 @@
-import { useRef, useState, ReactNode, useCallback } from "react";
+import { useRef, ReactNode, useCallback, useEffect } from "react";
 import { usePerformanceMode } from "@/hooks/usePerformanceMode";
 
 interface MagneticButtonProps {
@@ -8,6 +8,18 @@ interface MagneticButtonProps {
   strength?: number;
 }
 
+/**
+ * MagneticButton Component
+ *
+ * Where it runs: Hero CTAs (`Index.tsx`) and action buttons across Team Profile & 404 pages.
+ * How it works:
+ *  - On high/medium desktop devices, calculates cursor offset relative to element center and
+ *    applies hardware-accelerated `translate3d` directly to the DOM node inside `requestAnimationFrame`
+ *    (0 React re-renders during mouse movement).
+ *  - On touch / low-perf devices (`low` / `minimal`), uses lightweight CSS tap feedback (`active:scale-[0.98]`).
+ *  - Automatically distinguishes standalone button mode (`onClick` set -> `<button type="button">`)
+ *    from wrapper mode around `<Button>`/`<Link>` so interactive elements are never nested.
+ */
 const MagneticButton = ({
   children,
   className = "",
@@ -15,36 +27,49 @@ const MagneticButton = ({
   strength = 0.3,
 }: MagneticButtonProps) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [translate, setTranslate] = useState({ x: 0, y: 0 });
+  const rafRef = useRef<number | null>(null);
   const perfLevel = usePerformanceMode();
 
   const isStandaloneButton = typeof onClick === "function";
   const isReducedPerf = perfLevel === "minimal" || perfLevel === "low";
 
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (isReducedPerf) return;
-
       const element = ref.current;
       if (!element) return;
 
       const rect = element.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
+      const x = (e.clientX - (rect.left + rect.width / 2)) * strength;
+      const y = (e.clientY - (rect.top + rect.height / 2)) * strength;
 
-      const x = (e.clientX - centerX) * strength;
-      const y = (e.clientY - centerY) * strength;
-
-      setTranslate({ x, y });
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        element.style.transition = "none";
+        element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      });
     },
     [isReducedPerf, strength]
   );
 
   const handleMouseLeave = useCallback(() => {
-    setTranslate({ x: 0, y: 0 });
+    const element = ref.current;
+    if (!element) return;
+
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      element.style.transition = "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)";
+      element.style.transform = "translate3d(0px, 0px, 0)";
+    });
   }, []);
 
-  // Simple version for low-perf / touch devices
+  // Touch / low-power devices receive crisp CSS press feedback with zero JS listener overhead
   if (isReducedPerf) {
     if (isStandaloneButton) {
       return (
@@ -58,7 +83,6 @@ const MagneticButton = ({
       );
     }
 
-    // Wrapper mode around an existing interactive child (<Button> / <a>): never nest <button> inside <button>
     return (
       <div className={`inline-block transition-transform duration-200 active:scale-[0.98] ${className}`}>
         {children}
@@ -75,12 +99,8 @@ const MagneticButton = ({
         onMouseLeave={handleMouseLeave}
         className="inline-block"
         style={{
-          transform: `translate3d(${translate.x}px, ${translate.y}px, 0)`,
+          transform: "translate3d(0px, 0px, 0)",
           willChange: "transform",
-          transition:
-            translate.x === 0 && translate.y === 0
-              ? "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
-              : "none",
         }}
       >
         <button type="button" onClick={onClick} className={className}>
@@ -98,12 +118,8 @@ const MagneticButton = ({
       onMouseLeave={handleMouseLeave}
       className={`inline-block ${className}`}
       style={{
-        transform: `translate3d(${translate.x}px, ${translate.y}px, 0)`,
+        transform: "translate3d(0px, 0px, 0)",
         willChange: "transform",
-        transition:
-          translate.x === 0 && translate.y === 0
-            ? "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
-            : "none",
       }}
     >
       {children}

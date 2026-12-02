@@ -16,7 +16,7 @@ const TechMarquee = () => {
   const track = [...tools, ...tools, ...tools];
 
   return (
-    <section aria-label="Core Technologies & Platforms" className="py-6 sm:py-8 relative overflow-hidden border-y border-white/[0.06] bg-white/[0.01]">
+    <section aria-label="Core Technologies & Platforms" className="py-6 sm:py-8 relative overflow-hidden border-y border-white/[0.06] bg-white/[0.01] cv-auto">
       <div className="container mx-auto px-4 mb-3 sm:mb-4 text-center">
         <p className="text-[10px] sm:text-xs uppercase tracking-[0.28em] text-muted-foreground/70 font-medium">
           Powered by Industry-Standard Stack &amp; Platforms

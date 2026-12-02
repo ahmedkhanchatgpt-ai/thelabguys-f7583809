@@ -366,10 +366,10 @@ export const GeoLocationProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, [detectLocation]);
 
-  // Sync initial URL query parameter once on mount without infinite override loops
+  // Sync initial URL query parameter notification only during local development
   const urlSyncedRef = useRef(false);
   useEffect(() => {
-    if (urlSyncedRef.current) return;
+    if (!import.meta.env.DEV || urlSyncedRef.current) return;
     urlSyncedRef.current = true;
 
     const params = new URLSearchParams(window.location.search);
@@ -384,23 +384,28 @@ export const GeoLocationProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   }, []);
 
-  // Developer console helper for easy verification in browser DevTools
+  // Developer console helper — strictly gated to local DEV builds so production hides internal controls
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      (window as unknown as { __labguys_geo: unknown }).__labguys_geo = {
-        status: () => ({
-          countryCode,
-          countryName,
-          isPakistan,
-          overrideActive: Boolean(override),
-          overrideValue: override,
-          visibleCount: isPakistan ? 6 : 3,
-        }),
-        override: (c: string) => setCountryOverride(c),
-        reset: () => setCountryOverride(null),
-        refresh: () => refreshLocation(),
-      };
-    }
+    if (!import.meta.env.DEV || typeof window === "undefined") return;
+
+    const win = window as unknown as { __labguys_geo?: unknown };
+    win.__labguys_geo = {
+      status: () => ({
+        countryCode,
+        countryName,
+        isPakistan,
+        overrideActive: Boolean(override),
+        overrideValue: override,
+        visibleCount: isPakistan ? 6 : 3,
+      }),
+      override: (c: string) => setCountryOverride(c),
+      reset: () => setCountryOverride(null),
+      refresh: () => refreshLocation(),
+    };
+
+    return () => {
+      delete win.__labguys_geo;
+    };
   }, [countryCode, countryName, isPakistan, override, setCountryOverride, refreshLocation]);
 
   // Compute visible team members based on Pakistan status

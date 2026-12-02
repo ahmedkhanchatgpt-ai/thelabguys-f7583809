@@ -3,6 +3,7 @@ import { ArrowLeft, Linkedin, Github, Mail, Brain, Sparkles } from "lucide-react
 import { Button } from "@/components/ui/button";
 import MagneticButton from "@/components/MagneticButton";
 import type { TeamMember } from "@/data/teamMembers";
+import { openProtectedEmail } from "@/lib/security";
 
 interface HeroFuturisticProps {
   member: TeamMember;
@@ -109,17 +110,23 @@ const HeroFuturistic = ({ member }: HeroFuturisticProps) => {
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 opacity-0 animate-fade-up stagger-5">
               <MagneticButton className="w-full sm:w-auto">
                 <Button asChild size="lg" className={`w-full sm:w-auto gap-2 ${member.iconBg} border-0 hover:opacity-90 text-white px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base shadow-xl shadow-pink-500/20`}>
-                  <a href={`mailto:${member.email}`}>
+                  <Link
+                    to={`/contact?subject=${encodeURIComponent("AI & ML Software Project")}&expert=${encodeURIComponent(member.name)}`}
+                  >
                     <Brain className="w-5 h-5" />
                     Build with AI
-                  </a>
+                  </Link>
                 </Button>
               </MagneticButton>
-              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto gap-2 glass border-pink-500/30 hover:border-pink-500/50 hover:bg-pink-500/10 px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base">
-                <a href={`mailto:${member.email}?subject=AI Inquiry`}>
-                  <Mail className="w-5 h-5" />
-                  Explore Possibilities
-                </a>
+              <Button
+                type="button"
+                onClick={() => openProtectedEmail(member.email, "AI Engineering Inquiry")}
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto gap-2 glass border-pink-500/30 hover:border-pink-500/50 hover:bg-pink-500/10 px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base"
+              >
+                <Mail className="w-5 h-5" />
+                Explore Possibilities
               </Button>
             </div>
 

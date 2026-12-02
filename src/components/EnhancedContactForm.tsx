@@ -4,6 +4,7 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle, Loader2, Send, Sparkles, X } from "lucide-react";
+import { sanitizeText, openProtectedEmail } from "@/lib/security";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -58,8 +59,9 @@ interface EnhancedContactFormProps {
 
 const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialSubject = searchParams.get("subject") || "";
-  const initialExpert = searchParams.get("expert") || "";
+  // Sanitize incoming query params (?subject= & ?expert=) to guard against malformed payloads
+  const initialSubject = sanitizeText(searchParams.get("subject") || "", 120);
+  const initialExpert = sanitizeText(searchParams.get("expert") || "", 80);
 
   const [selectedExpert, setSelectedExpert] = useState(initialExpert);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,8 +90,8 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
 
   // Sync if query params update while already on /contact
   useEffect(() => {
-    const subj = searchParams.get("subject") || "";
-    const exp = searchParams.get("expert") || "";
+    const subj = sanitizeText(searchParams.get("subject") || "", 120);
+    const exp = sanitizeText(searchParams.get("expert") || "", 80);
     if (subj) {
       form.setValue("subject", subj);
     }
@@ -112,19 +114,19 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
   };
 
   const onSubmit = async (data: ContactFormData) => {
-    // 1. Anti-bot honeypot check
+    // 1. Anti-bot honeypot trap check
     if (data.hp_website_trap && data.hp_website_trap.trim().length > 0) {
       setIsSubmitted(true);
       return;
     }
 
-    // 2. Fast-submit bot check
+    // 2. Automated fast-submit bot guard (< 1.2s since mount)
     if (Date.now() - formLoadTimeRef.current < 1200) {
       toast.error("Submission was too fast. Please take your time.");
       return;
     }
 
-    // 3. Rate limiting (5s cooldown)
+    // 3. Client-side rate limiting (5s cooldown between submissions)
     const now = Date.now();
     if (now - lastSubmitTimeRef.current < 5000) {
       toast.warning("Please wait a few seconds before submitting again.");
@@ -132,10 +134,21 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
     }
     lastSubmitTimeRef.current = now;
 
+    // 4. Final pass sanitization across all fields
+    const cleanData: ContactFormData = {
+      ...data,
+      fullName: sanitizeText(data.fullName, 80),
+      email: sanitizeText(data.email, 100),
+      phone: sanitizeText(data.phone, 25),
+      subject: sanitizeText(data.subject, 120),
+      message: sanitizeText(data.message, 2000),
+      hp_website_trap: "",
+    };
+
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     setIsSubmitting(false);
-    setSubmittedData(data);
+    setSubmittedData(cleanData);
     setIsSubmitted(true);
     toast.success("Message prepared! We will get back to you shortly.");
 
@@ -145,11 +158,9 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
   };
 
   if (isSubmitted) {
-    const mailtoHref = submittedData
-      ? `mailto:contact@thelabguys.com?subject=${encodeURIComponent(submittedData.subject)}&body=${encodeURIComponent(
-          `Name: ${submittedData.fullName}\nEmail: ${submittedData.email}\nPhone: ${submittedData.phone}\n\n${submittedData.message}`
-        )}`
-      : "mailto:contact@thelabguys.com";
+    const emailBody = submittedData
+      ? `Name: ${submittedData.fullName}\nEmail: ${submittedData.email}\nPhone: ${submittedData.phone}\n\n${submittedData.message}`
+      : "";
 
     return (
       <div className="py-10 px-4 text-center">
@@ -162,10 +173,17 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button
-            asChild
+            type="button"
+            onClick={() =>
+              openProtectedEmail(
+                "contact@thelabguys.com",
+                submittedData?.subject || "Project Inquiry",
+                emailBody
+              )
+            }
             className="w-full sm:w-auto rounded-full px-6 bg-gradient-to-r from-blue-600 to-purple-600 text-white border-0"
           >
-            <a href={mailtoHref}>Open in Email App</a>
+            Open in Email App
           </Button>
           <Button
             type="button"
@@ -214,6 +232,7 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
                 <Input
                   {...field}
                   autoComplete="name"
+                  maxLength={80}
                   placeholder="Full Name*"
                   className="h-12 bg-white/[0.03] border-white/10 rounded-lg text-white placeholder:text-muted-foreground/60 text-base sm:text-sm focus-visible:ring-1 focus-visible:ring-blue-500/60 focus-visible:border-blue-500/50 transition-all"
                 />
@@ -235,6 +254,7 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
                   type="email"
                   inputMode="email"
                   autoComplete="email"
+                  maxLength={100}
                   placeholder="Email*"
                   className="h-12 bg-white/[0.03] border-white/10 rounded-lg text-white placeholder:text-muted-foreground/60 text-base sm:text-sm focus-visible:ring-1 focus-visible:ring-blue-500/60 focus-visible:border-blue-500/50 transition-all"
                 />
@@ -256,6 +276,7 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
+                  maxLength={25}
                   placeholder="Phone*"
                   className="h-12 bg-white/[0.03] border-white/10 rounded-lg text-white placeholder:text-muted-foreground/60 text-base sm:text-sm focus-visible:ring-1 focus-visible:ring-blue-500/60 focus-visible:border-blue-500/50 transition-all"
                 />
@@ -274,6 +295,7 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
               <FormControl>
                 <Input
                   {...field}
+                  maxLength={120}
                   placeholder="Subject*"
                   className="h-12 bg-white/[0.03] border-white/10 rounded-lg text-white placeholder:text-muted-foreground/60 text-base sm:text-sm focus-visible:ring-1 focus-visible:ring-blue-500/60 focus-visible:border-blue-500/50 transition-all"
                 />
@@ -293,6 +315,7 @@ const EnhancedContactForm = ({ onSuccess }: EnhancedContactFormProps) => {
                 <Textarea
                   {...field}
                   rows={4}
+                  maxLength={2000}
                   placeholder="Message*"
                   className="resize-none bg-white/[0.03] border-white/10 rounded-lg text-white placeholder:text-muted-foreground/60 text-base sm:text-sm focus-visible:ring-1 focus-visible:ring-blue-500/60 focus-visible:border-blue-500/50 transition-all"
                 />

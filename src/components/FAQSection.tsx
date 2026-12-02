@@ -35,7 +35,7 @@ const faqs = [
 
 const FAQSection = () => {
   return (
-    <section className="py-12 md:py-24 relative">
+    <section className="py-12 md:py-24 relative cv-auto">
       <div className="container mx-auto max-w-4xl">
         <ScrollReveal className="text-center mb-10 md:mb-16">
           <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold mb-3 md:mb-4">

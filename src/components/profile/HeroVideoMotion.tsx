@@ -3,6 +3,7 @@ import { ArrowLeft, Linkedin, Film, Play, Palette, Clapperboard, Wand2, MessageC
 import { Button } from "@/components/ui/button";
 import MagneticButton from "@/components/MagneticButton";
 import type { TeamMember } from "@/data/teamMembers";
+import { openProtectedEmail } from "@/lib/security";
 
 interface HeroVideoMotionProps {
   member: TeamMember;
@@ -161,15 +162,14 @@ const HeroVideoMotion = ({ member }: HeroVideoMotionProps) => {
                 </Button>
               </MagneticButton>
               <Button
-                asChild
+                type="button"
+                onClick={() => openProtectedEmail(member.email, `Project Inquiry for ${member.name}`)}
                 variant="outline"
                 size="lg"
                 className="w-full sm:w-auto gap-2 glass border-purple-500/30 hover:border-purple-500/50 hover:bg-purple-500/10 px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base"
               >
-                <a href={`mailto:${member.email}?subject=Project Inquiry`}>
-                  <Mail className="w-5 h-5" />
-                  Send a Message
-                </a>
+                <Mail className="w-5 h-5" />
+                Send a Message
               </Button>
             </div>
 

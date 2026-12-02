@@ -3,6 +3,7 @@ import { ArrowLeft, Linkedin, Github, Mail, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MagneticButton from "@/components/MagneticButton";
 import type { TeamMember } from "@/data/teamMembers";
+import { openProtectedEmail } from "@/lib/security";
 
 interface HeroMinimalProps {
   member: TeamMember;
@@ -94,17 +95,23 @@ const HeroMinimal = ({ member }: HeroMinimalProps) => {
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 w-full sm:w-auto opacity-0 animate-fade-up stagger-5">
             <MagneticButton className="w-full sm:w-auto">
               <Button asChild size="lg" className={`w-full sm:w-auto gap-2 ${member.iconBg} border-0 hover:opacity-90 text-white px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base shadow-xl shadow-purple-500/20`}>
-                <a href={`mailto:${member.email}`}>
+                <Link
+                  to={`/contact?subject=${encodeURIComponent(`Project Inquiry for ${member.name}`)}&expert=${encodeURIComponent(member.name)}`}
+                >
                   <MessageCircle className="w-5 h-5" />
                   Start a Project
-                </a>
+                </Link>
               </Button>
             </MagneticButton>
-            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto gap-2 glass border-white/20 hover:border-white/40 hover:bg-white/5 px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base">
-              <a href={`mailto:${member.email}?subject=Project Inquiry`}>
-                <Mail className="w-5 h-5" />
-                Send a Message
-              </a>
+            <Button
+              type="button"
+              onClick={() => openProtectedEmail(member.email, `Project Inquiry for ${member.name}`)}
+              variant="outline"
+              size="lg"
+              className="w-full sm:w-auto gap-2 glass border-white/20 hover:border-white/40 hover:bg-white/5 px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base"
+            >
+              <Mail className="w-5 h-5" />
+              Send a Message
             </Button>
           </div>
 

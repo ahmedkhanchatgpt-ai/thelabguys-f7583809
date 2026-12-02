@@ -1,6 +1,27 @@
+# ==============================================================================
+# Hostinger / Apache & LiteSpeed Production Configuration
+# Where it runs: Root web server layer (before React loads in the browser)
+# ==============================================================================
+
+# 1. Disable directory browsing so attackers cannot list files inside /assets or root
+Options -Indexes
+
+# 2. Block direct HTTP access to hidden dotfiles (.git, .env, .htaccess),
+#    package manifests, TypeScript configs, logs, backups, and source maps
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Block hidden files & folders (except /.well-known/ for SSL verification)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule (^|/)\. - [F,L]
+
+  # Block build/dependency manifests & leftover sensitive extensions
+  RewriteRule ^(package(-lock)?\.json|tsconfig.*\.json|vite\.config\..*|tailwind\.config\..*)$ - [F,L]
+  RewriteRule \.(map|log|bak|sql|env|yml|yaml)$ - [F,L]
+
+  # 3. Single Page Application (SPA) Client-Side Routing Rewrite
+  # Routes like /about, /contact, and /team/* are rewritten cleanly to /index.html
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
@@ -8,12 +29,40 @@
   RewriteRule . /index.html [L]
 </IfModule>
 
-# Fallback 404 handler for Single Page Applications
+# Fallback 404 safety handler forwarding unknown paths to React's NotFound route
 ErrorDocument 404 /index.html
 
-# Security Headers
+# 4. Production HTTP Security Headers
 <IfModule mod_headers.c>
+  # Prevent MIME-type sniffing attacks
   Header always set X-Content-Type-Options "nosniff"
-  Header always set X-Frame-Options "SAMEORIGIN"
+  # Block clickjacking by forbidding external iframe embedding
+  Header always set X-Frame-Options "DENY"
+  # Restrict referrer URL details shared with external sites
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Disable unused hardware APIs (camera, mic, geolocation, USB, payment)
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # Enforce HTTPS transport (1 year) when served over TLS
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+  # Isolate window opener context while allowing external social/email links cleanly
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  # Remove server software signature header if permitted
+  Header always unset X-Powered-By
+</IfModule>
+
+# 5. Gzip Compression for Instant First-Load Transfer Speeds
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml application/ld+json
+</IfModule>
+
+# 6. Long-Lived Browser Caching for Hashed Vite Assets (Instant Repeat Navigation)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType image/x-icon "access plus 6 months"
 </IfModule>

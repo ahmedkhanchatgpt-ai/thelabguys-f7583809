@@ -10,7 +10,7 @@ const stats = [
 
 const StatsSection = () => {
   return (
-    <section className="py-12 md:py-24 relative">
+    <section className="py-12 md:py-24 relative cv-auto">
       <div className="container mx-auto">
         <ScrollReveal>
           <div className="relative rounded-2xl md:rounded-3xl glass overflow-hidden">

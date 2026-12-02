@@ -1,3 +1,13 @@
+/**
+ * usePerformanceMode Hook
+ *
+ * Where it runs: Used by `CustomCursor`, `MagneticButton`, `TeamMemberCard`, `ScrollReveal`, and `AdaptiveScene3D`.
+ * How it works:
+ *  - Evaluates client device capabilities once on mount (`prefers-reduced-motion`, touch-only pointer,
+ *    CPU hardwareConcurrency, Device Memory API, and Data Saver / 2G connection flags) and caches the tier.
+ *  - Returns `'high' | 'medium' | 'low' | 'minimal'` so heavy pointer-tracking effects gracefully scale
+ *    without blocking scrolling or draining battery on mobile devices.
+ */
 import { useState, useEffect } from 'react';
 
 export type PerformanceLevel = 'high' | 'medium' | 'low' | 'minimal';

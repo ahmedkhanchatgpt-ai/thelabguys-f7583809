@@ -3,6 +3,7 @@ import { ArrowLeft, Linkedin, Github, Mail, BarChart3, TrendingUp, PieChart, Dat
 import { Button } from "@/components/ui/button";
 import MagneticButton from "@/components/MagneticButton";
 import type { TeamMember } from "@/data/teamMembers";
+import { openProtectedEmail } from "@/lib/security";
 
 interface HeroDataProps {
   member: TeamMember;
@@ -69,17 +70,23 @@ const HeroData = ({ member }: HeroDataProps) => {
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 opacity-0 animate-fade-up stagger-5">
               <MagneticButton className="w-full sm:w-auto">
                 <Button asChild size="lg" className={`w-full sm:w-auto gap-2 ${member.iconBg} border-0 hover:opacity-90 text-white px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base shadow-xl shadow-green-500/20`}>
-                  <a href={`mailto:${member.email}`}>
+                  <Link
+                    to={`/contact?subject=${encodeURIComponent("Data Analytics & BI Consultation")}&expert=${encodeURIComponent(member.name)}`}
+                  >
                     <BarChart3 className="w-5 h-5" />
                     Analyze Your Data
-                  </a>
+                  </Link>
                 </Button>
               </MagneticButton>
-              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto gap-2 glass border-green-500/30 hover:border-green-500/50 hover:bg-green-500/10 px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base">
-                <a href={`mailto:${member.email}?subject=Data Inquiry`}>
-                  <Mail className="w-5 h-5" />
-                  Get in Touch
-                </a>
+              <Button
+                type="button"
+                onClick={() => openProtectedEmail(member.email, "Data Analytics Inquiry")}
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto gap-2 glass border-green-500/30 hover:border-green-500/50 hover:bg-green-500/10 px-7 sm:px-8 py-5 sm:py-6 text-sm sm:text-base"
+              >
+                <Mail className="w-5 h-5" />
+                Get in Touch
               </Button>
             </div>
 

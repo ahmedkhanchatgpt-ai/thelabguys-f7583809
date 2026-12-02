@@ -3,6 +3,7 @@ import { ArrowLeft, Linkedin, Github, Mail, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MagneticButton from "@/components/MagneticButton";
 import type { TeamMember } from "@/data/teamMembers";
+import { openProtectedEmail } from "@/lib/security";
 
 interface HeroTechProps {
   member: TeamMember;
@@ -122,17 +123,23 @@ const HeroTech = ({ member }: HeroTechProps) => {
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 opacity-0 animate-fade-up stagger-5">
               <MagneticButton className="w-full sm:w-auto">
                 <Button asChild size="lg" className={`w-full sm:w-auto gap-2 ${member.iconBg} border-0 hover:opacity-90 text-white px-6 sm:px-8 py-5 sm:py-6 text-sm sm:text-base shadow-xl shadow-green-500/20 font-mono`}>
-                  <a href={`mailto:${member.email}`}>
+                  <Link
+                    to={`/contact?subject=${encodeURIComponent("Web Development Project")}&expert=${encodeURIComponent(member.name)}`}
+                  >
                     <Terminal className="w-4 h-4 sm:w-5 sm:h-5" />
                     npm run collaborate
-                  </a>
+                  </Link>
                 </Button>
               </MagneticButton>
-              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto gap-2 glass border-green-500/30 hover:border-green-500/50 hover:bg-green-500/10 px-6 sm:px-8 py-5 sm:py-6 text-sm sm:text-base font-mono">
-                <a href={`mailto:${member.email}?subject=Project Inquiry`}>
-                  <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                  git checkout --collab
-                </a>
+              <Button
+                type="button"
+                onClick={() => openProtectedEmail(member.email, `Project Inquiry for ${member.name}`)}
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto gap-2 glass border-green-500/30 hover:border-green-500/50 hover:bg-green-500/10 px-6 sm:px-8 py-5 sm:py-6 text-sm sm:text-base font-mono"
+              >
+                <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
+                git checkout --collab
               </Button>
             </div>
 
