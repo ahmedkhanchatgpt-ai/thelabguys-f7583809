@@ -1,16 +1,16 @@
 /**
- * Creative Showcase — Proven Metrics & Editorial Client Ledger
+ * Creative Showcase — Proven Metrics & Editorial Client Perspectives
  *
  * Where it runs: Rendered inside `TeamMemberProfile.tsx` for studio creatives.
  * How it works:
  *  1. Displays the 4 core delivery metrics with IntersectionObserver-triggered `AnimatedNumber`.
- *  2. Replaces conventional symmetric star-rating boxes with a Precision-Dark 12-column
- *     editorial stage: a spotlight-tracked pull-quote canvas on the left (using `rAF` CSS vars)
- *     paired with a 3-row interactive studio cue ledger (`01`–`03`) on the right.
- *  3. Auto-cycles engagements gently every 7.5s, pausing cleanly on pointer hover/focus, and
- *     crossfades quote transitions with GPU-composited `<AnimatePresence>`.
+ *  2. Renders client feedback as an open, frameless Awwwards-style editorial spread:
+ *     - Zero bordered quote boxes, star rows, emoji pins, or duplicated preview quotes.
+ *     - Oversized kinetic pull-quote on the left paired with an architectural vertical
+ *       hairline attribution & chapter selector rail on the right.
+ *     - Ultra-thin `1px` cinema timeline progress line at the base (pauses on hover).
  */
-import { TrendingUp, Award, Clock, Users, ArrowLeft, ArrowRight, Globe } from "lucide-react";
+import { TrendingUp, Award, Clock, Users, ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -24,7 +24,6 @@ interface ClientReview {
   quote: string;
   project: string;
   discipline: string;
-  outcome: string;
   location: string;
   client: string;
 }
@@ -36,7 +35,6 @@ const CLIENT_REVIEWS: ClientReview[] = [
       "His editing skills are next level and he is a very fast worker. He is better than a lot of people on here. Highly recommend!",
     project: "TikTok Content Package",
     discipline: "Short-Form Retention",
-    outcome: "48h Turnaround",
     location: "London, UK",
     client: "Social Media Agency",
   },
@@ -46,7 +44,6 @@ const CLIENT_REVIEWS: ClientReview[] = [
       "Outstanding work! The motion graphics exceeded our expectations. Very responsive, patient, and delivered ahead of schedule. Already booked for our next campaign.",
     project: "Brand Commercial",
     discipline: "Motion & Visual Identity",
-    outcome: "Multi-Campaign Partner",
     location: "Singapore",
     client: "Marketing Director",
   },
@@ -56,7 +53,6 @@ const CLIENT_REVIEWS: ClientReview[] = [
       "Exceptional quality and professionalism. The cinematic editing transformed our raw footage into something truly remarkable. A true creative partner.",
     project: "Documentary Series",
     discipline: "Long-Form Narrative",
-    outcome: "Broadcast Grade",
     location: "New York, USA",
     client: "Production Studio",
   },
@@ -112,8 +108,6 @@ const AnimatedNumber = ({ value, suffix = "", delay = 0 }: { value: number; suff
 const CreativeShowcase = ({ gradient, iconBg }: CreativeShowcaseProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef<number | null>(null);
 
   const stats = [
     { value: 500, suffix: "+", label: "Videos Delivered", icon: TrendingUp, color: "from-purple-500 to-pink-500" },
@@ -122,7 +116,7 @@ const CreativeShowcase = ({ gradient, iconBg }: CreativeShowcaseProps) => {
     { value: 48, suffix: "h", label: "Fast Turnaround", icon: Clock, color: "from-emerald-500 to-teal-500" },
   ];
 
-  // Auto-cycle testimonials gently when not hovered or interacted with
+  // Auto-cycle endorsements gently when not hovered or interacted with
   useEffect(() => {
     if (isPaused) return;
     const timer = window.setInterval(() => {
@@ -130,32 +124,6 @@ const CreativeShowcase = ({ gradient, iconBg }: CreativeShowcaseProps) => {
     }, ROTATION_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [isPaused]);
-
-  useEffect(() => {
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-    };
-  }, []);
-
-  // Pointer spotlight tracking via CSS custom properties (rAF-throttled, zero React re-renders)
-  const handleStagePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const el = stageRef.current;
-    if (!el || e.pointerType !== "mouse") return;
-    const clientX = e.clientX;
-    const clientY = e.clientY;
-
-    if (rafRef.current !== null) return;
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      const rect = el.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-      el.style.setProperty("--mx", `${x.toFixed(1)}px`);
-      el.style.setProperty("--my", `${y.toFixed(1)}px`);
-    });
-  }, []);
 
   const handlePrev = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + CLIENT_REVIEWS.length) % CLIENT_REVIEWS.length);
@@ -169,7 +137,7 @@ const CreativeShowcase = ({ gradient, iconBg }: CreativeShowcaseProps) => {
 
   return (
     <section className="py-14 md:py-28 relative overflow-hidden">
-      {/* Ambient accent wash */}
+      {/* Ambient studio wash */}
       <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[500px] h-[350px] sm:h-[500px] bg-gradient-to-br ${gradient} rounded-full blur-[200px] opacity-[0.06]`} />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-purple-500/15 to-transparent" />
 
@@ -187,7 +155,7 @@ const CreativeShowcase = ({ gradient, iconBg }: CreativeShowcaseProps) => {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-16 md:mb-28">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-20 md:mb-32">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
@@ -214,222 +182,174 @@ const CreativeShowcase = ({ gradient, iconBg }: CreativeShowcaseProps) => {
           })}
         </div>
 
-        {/* Client Endorsements — Editorial Stage + Interactive Ledger */}
+        {/* Frameless Editorial Client Endorsements */}
         <div
-          className="opacity-0 animate-fade-up"
+          className="relative opacity-0 animate-fade-up"
           style={{ animationDelay: "350ms" }}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {/* Asymmetric Editorial Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10 pb-6 border-b border-white/[0.07]">
-            <div>
-              <div className="inline-flex items-center gap-3 mb-2.5">
-                <span className={`w-2 h-2 rounded-full ${iconBg}`} />
-                <span className="text-xs uppercase tracking-[0.22em] text-muted-foreground font-mono">
-                  Verified Engagements
-                </span>
-              </div>
-              <h3 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">
-                Client{" "}
-                <span className={`bg-gradient-to-r ${gradient} bg-clip-text text-transparent`}>
-                  Perspectives
-                </span>
-              </h3>
+          {/* Minimal Typographic Top Rule */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-10 md:mb-14 border-b border-white/[0.08]">
+            <div className="flex items-center gap-3">
+              <span className={`w-2 h-2 rounded-full ${iconBg}`} />
+              <span className="text-xs uppercase tracking-[0.26em] text-white/55 font-medium">
+                Client Endorsements
+              </span>
             </div>
 
-            {/* Precision Counter & Step Controls */}
-            <div className="flex items-center gap-3 self-start sm:self-auto">
-              <span className="font-mono text-xs tracking-widest text-white/50 mr-1">
-                <span className="text-white font-semibold">{activeReview.id}</span> / 0{CLIENT_REVIEWS.length}
-              </span>
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous client perspective"
-                className="w-9 h-9 rounded-full border border-white/[0.1] bg-white/[0.02] hover:bg-white/[0.08] hover:border-white/25 flex items-center justify-center text-white/70 hover:text-white transition-all duration-200"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next client perspective"
-                className="w-9 h-9 rounded-full border border-white/[0.1] bg-white/[0.02] hover:bg-white/[0.08] hover:border-white/25 flex items-center justify-center text-white/70 hover:text-white transition-all duration-200"
-              >
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            {/* Minimal Chapter Numerals & Arrow Controls */}
+            <div className="flex items-center gap-5">
+              <div className="flex items-center gap-4">
+                {CLIENT_REVIEWS.map((item, idx) => {
+                  const active = idx === activeIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      aria-label={`View review ${item.id}: ${item.project}`}
+                      className={`relative pb-1.5 text-xs font-mono tracking-widest transition-colors duration-300 ${
+                        active ? "text-white" : "text-white/35 hover:text-white/70"
+                      }`}
+                    >
+                      {item.id}
+                      {active && (
+                        <motion.span
+                          layoutId="endorsement-num-underline"
+                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                          className={`absolute left-0 right-0 bottom-0 h-[1.5px] bg-gradient-to-r ${gradient}`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="h-4 w-px bg-white/10" />
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous endorsement"
+                  className="p-1.5 text-white/50 hover:text-white transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next endorsement"
+                  className="p-1.5 text-white/50 hover:text-white transition-colors"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* 12-Column Precision-Dark Architectural Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
-            {/* Left 7 Columns: Featured Editorial Spotlight Stage */}
-            <div
-              ref={stageRef}
-              onPointerMove={handleStagePointerMove}
-              style={{ "--mx": "50%", "--my": "25%" } as React.CSSProperties}
-              className="lg:col-span-7 group relative rounded-2xl sm:rounded-3xl border border-white/[0.09] bg-[#08090c]/95 p-6 sm:p-8 md:p-10 flex flex-col justify-between overflow-hidden min-h-[300px] sm:min-h-[340px]"
-            >
-              {/* Subtle mouse spotlight glaze */}
-              <div
-                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                style={{
-                  background:
-                    "radial-gradient(420px circle at var(--mx) var(--my), rgba(255,255,255,0.055), transparent 65%)",
-                }}
-              />
+          {/* Open-Canvas 12-Column Editorial Spread (Zero Containers / Zero Borders around quote) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left 8 Columns: Oversized Breathing Pull-Quote */}
+            <div className="lg:col-span-8 relative min-h-[190px] sm:min-h-[220px] flex items-center">
+              {/* Subtle architectural numeral watermark behind quote */}
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={`watermark-${activeReview.id}`}
+                  aria-hidden="true"
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 0.045, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.04 }}
+                  transition={{ duration: 0.5 }}
+                  className={`pointer-events-none select-none absolute -top-8 -left-2 sm:-left-4 font-display font-bold text-[7.5rem] sm:text-[10rem] leading-none bg-gradient-to-b ${gradient} bg-clip-text text-transparent`}
+                >
+                  {activeReview.id}
+                </motion.span>
+              </AnimatePresence>
 
-              {/* Subtle architectural corner gradient sheen */}
-              <div
-                className={`pointer-events-none absolute -top-28 -right-28 w-72 h-72 rounded-full bg-gradient-to-br ${gradient} opacity-[0.07] blur-3xl`}
-              />
+              <AnimatePresence mode="wait">
+                <motion.blockquote
+                  key={activeReview.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative z-10 max-w-[34ch]"
+                >
+                  <p className="font-display text-2xl sm:text-3xl md:text-[2.15rem] lg:text-[2.35rem] leading-[1.32] font-light tracking-[-0.02em] text-white/95">
+                    &ldquo;{activeReview.quote}&rdquo;
+                  </p>
+                </motion.blockquote>
+              </AnimatePresence>
+            </div>
 
-              {/* Top Stage Telemetry Bar */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-8">
-                <div className="flex items-center gap-2.5">
-                  <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] tracking-wider text-white/70">
-                    CASE // {activeReview.id}
-                  </span>
-                  <span className="text-xs text-white/45 font-medium">
+            {/* Right 4 Columns: Frameless Attribution & Project Index Credits */}
+            <div className="lg:col-span-4 lg:border-l lg:border-white/[0.08] lg:pl-10 flex flex-col justify-between space-y-10">
+              {/* Active Attribution Block */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`meta-${activeReview.id}`}
+                  initial={{ opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -6 }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  className="space-y-2"
+                >
+                  <p className="text-xs uppercase tracking-[0.2em] text-white/45">
                     {activeReview.discipline}
-                  </span>
-                </div>
+                  </p>
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-white tracking-tight">
+                    {activeReview.client}
+                  </p>
+                  <p className="text-sm text-white/55">
+                    {activeReview.project} — {activeReview.location}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
 
-                <div className="inline-flex items-center gap-1.5 text-xs text-white/60 font-mono">
-                  <Globe className="w-3.5 h-3.5 text-white/40" />
-                  <span>{activeReview.location}</span>
-                </div>
-              </div>
-
-              {/* Main Pull-Quote Canvas */}
-              <div className="relative z-10 flex-grow flex items-center my-2">
-                <AnimatePresence mode="wait">
-                  <motion.blockquote
-                    key={activeReview.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`block font-display text-4xl sm:text-5xl leading-none bg-gradient-to-r ${gradient} bg-clip-text text-transparent opacity-65 select-none mb-2`}
-                    >
-                      &ldquo;
-                    </span>
-                    <p className="font-display text-xl sm:text-2xl md:text-[1.65rem] leading-[1.45] font-medium tracking-[-0.015em] text-white/95">
-                      {activeReview.quote}
-                    </p>
-                  </motion.blockquote>
-                </AnimatePresence>
-              </div>
-
-              {/* Bottom Attribution & Auto-Cycle Progress Hairline */}
-              <div className="relative z-10 mt-8 pt-6 border-t border-white/[0.08]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeReview.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="flex flex-wrap items-center justify-between gap-3"
-                  >
-                    <div>
-                      <p className="font-display font-semibold text-sm sm:text-base text-white">
-                        {activeReview.project}
-                      </p>
-                      <p className="text-xs sm:text-sm text-white/50 mt-0.5">
-                        {activeReview.client}
-                      </p>
-                    </div>
-
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08]">
-                      <span className={`w-1.5 h-1.5 rounded-full ${iconBg}`} />
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-white/75">
-                        {activeReview.outcome}
-                      </span>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Auto-advance progress line */}
-                <div className="mt-5 h-[2px] w-full rounded-full bg-white/[0.06] overflow-hidden">
-                  {!isPaused ? (
-                    <motion.div
-                      key={`progress-${activeReview.id}`}
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: ROTATION_INTERVAL_MS / 1000, ease: "linear" }}
-                      className={`h-full w-full origin-left bg-gradient-to-r ${gradient} opacity-80`}
-                    />
-                  ) : (
-                    <div className={`h-full w-1/3 bg-gradient-to-r ${gradient} opacity-40`} />
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Right 5 Columns: Interactive Client Cue Ledger */}
-            <div className="lg:col-span-5 flex flex-col gap-3">
-              {CLIENT_REVIEWS.map((review, index) => {
-                const isActive = index === activeIndex;
-                return (
-                  <button
-                    key={review.id}
-                    type="button"
-                    onClick={() => setActiveIndex(index)}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    className={`group relative w-full text-left rounded-2xl p-5 sm:p-6 border transition-all duration-300 flex-1 flex flex-col justify-between overflow-hidden ${
-                      isActive
-                        ? "bg-white/[0.05] border-white/25 opacity-100 shadow-[0_12px_40px_-15px_rgba(0,0,0,0.8)]"
-                        : "bg-[#090a0e]/70 border-white/[0.06] opacity-55 hover:opacity-85 hover:border-white/15"
-                    }`}
-                  >
-                    {/* Active vertical accent rail */}
-                    <span
-                      className={`absolute left-0 top-4 bottom-4 w-[3px] rounded-r-full transition-all duration-300 bg-gradient-to-b ${gradient} ${
-                        isActive ? "opacity-100 scale-y-100" : "opacity-0 scale-y-50"
+              {/* Borderless Chapter Titles (Zero duplicate quotes) */}
+              <div className="space-y-1 pt-2">
+                {CLIENT_REVIEWS.map((review, index) => {
+                  const isActive = index === activeIndex;
+                  return (
+                    <button
+                      key={review.id}
+                      type="button"
+                      onClick={() => setActiveIndex(index)}
+                      className={`group w-full py-2.5 flex items-center justify-between text-left border-b border-white/[0.06] transition-opacity duration-300 ${
+                        isActive ? "opacity-100" : "opacity-40 hover:opacity-75"
                       }`}
-                    />
-
-                    <div className="flex items-start justify-between gap-3 mb-3 pl-2">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className={`font-mono text-xs px-2 py-0.5 rounded border transition-colors ${
-                            isActive
-                              ? "border-white/25 text-white bg-white/[0.07]"
-                              : "border-white/[0.07] text-white/45 bg-transparent"
-                          }`}
-                        >
-                          {review.id}
-                        </span>
-                        <span className="font-display font-semibold text-sm sm:text-base text-white">
-                          {review.project}
-                        </span>
-                      </div>
-
-                      <span className="text-[11px] font-mono text-white/45 shrink-0">
-                        {review.location}
+                    >
+                      <span className="flex items-center gap-3 text-sm font-medium text-white">
+                        <span className="font-mono text-[11px] text-white/45">{review.id}</span>
+                        <span>{review.project}</span>
                       </span>
-                    </div>
-
-                    <p className="text-xs sm:text-sm text-white/65 line-clamp-2 leading-relaxed pl-2 mb-3">
-                      &ldquo;{review.quote}&rdquo;
-                    </p>
-
-                    <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-white/45 pl-2">
-                      <span>{review.client}</span>
-                      <span className={isActive ? "text-white/80" : "text-white/35"}>
-                        {isActive ? "Reading" : "Select →"}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+                      <span
+                        className={`h-px transition-all duration-300 bg-gradient-to-r ${gradient} ${
+                          isActive ? "w-6 opacity-100" : "w-0 opacity-0 group-hover:w-4 group-hover:opacity-60"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          </div>
+
+          {/* Subtle Cinema Timeline Progress Hairline */}
+          <div className="mt-12 md:mt-16 h-px w-full bg-white/[0.06] overflow-hidden">
+            {!isPaused ? (
+              <motion.div
+                key={`timeline-${activeReview.id}`}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: ROTATION_INTERVAL_MS / 1000, ease: "linear" }}
+                className={`h-full w-full origin-left bg-gradient-to-r ${gradient} opacity-70`}
+              />
+            ) : (
+              <div className={`h-full w-1/3 bg-gradient-to-r ${gradient} opacity-35`} />
+            )}
           </div>
         </div>
       </div>
