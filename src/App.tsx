@@ -9,14 +9,15 @@
  *  3. Wraps routes in `<AnimatePresence mode="wait">` + `<PageTransition>` for smooth compositor-only transitions.
  *  4. Protects UI context menus cleanly and retains the hidden developer signature keystroke easter egg.
  */
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner, toast } from "sonner";
+import { Toaster as Sonner } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import CustomCursor from "./components/CustomCursor";
+import { DeveloperSignatureModal } from "./components/DeveloperSignatureModal";
 import { PageTransition } from "./components/PageTransition";
 import { InitialLoader } from "./components/InitialLoader";
 import { GeoLocationProvider } from "./context/GeoLocationContext";
@@ -96,6 +97,12 @@ const AnimatedRoutes = () => {
 };
 
 const App = () => {
+  const [showDevSignature, setShowDevSignature] = useState(false);
+
+  const handleCloseSignature = useCallback(() => {
+    setShowDevSignature(false);
+  }, []);
+
   useEffect(() => {
     // Preload current/home route chunk immediately during the initial loader
     const path = window.location.pathname;
@@ -116,31 +123,24 @@ const App = () => {
     
     document.addEventListener("contextmenu", handleContextMenu);
     
-    // Hidden developer code
+    // Hidden developer signature sequence ("miles")
     const s = [109, 105, 108, 101, 115];
     let b: number[] = [];
     
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key.length === 1) {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         b.push(e.key.toLowerCase().charCodeAt(0));
         if (b.length > s.length) {
           b.shift();
         }
         
-        if (b.join(',') === s.join(',')) {
-          toast("Site Developed by M.Ahmed", {
-            duration: 6000,
-            position: "bottom-center",
-            style: {
-              background: 'linear-gradient(to right, #9333ea, #db2777)',
-              color: 'white',
-              border: 'none',
-              fontWeight: 'bold',
-              fontSize: '16px',
-              boxShadow: '0 0 20px rgba(219, 39, 119, 0.5)'
-            },
-            icon: '✨'
-          });
+        if (b.join(",") === s.join(",")) {
+          setShowDevSignature(true);
           b = [];
         }
       }
@@ -159,6 +159,7 @@ const App = () => {
       <GeoLocationProvider>
         <TooltipProvider>
           <CustomCursor />
+          <DeveloperSignatureModal open={showDevSignature} onClose={handleCloseSignature} />
           <Toaster />
           <Sonner />
           <InitialLoader>
